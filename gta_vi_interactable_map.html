@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101615">
+<title>GTA VI Map — Interactable</title>
+<style>
+:root{--bg:#101615;--panel:#18211f;--panel2:#202b28;--ink:#f2f1e9;--muted:#a9b4ad;--line:#34423c;--accent:#d6ed83;--pink:#ef9cba;--blue:#91c9e8;--orange:#f3b66e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:#121a18;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px}.logo{width:38px;height:38px;border-radius:12px;background:var(--accent);color:#18211f;display:grid;place-items:center;font-weight:950;font-size:18px}.brand h1{font-size:16px;margin:0;letter-spacing:.08em}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.12em}
+.pill{border:1px solid #53614c;color:var(--accent);border-radius:99px;padding:5px 9px;font-size:11px;white-space:nowrap}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:calc(100vh - 67px)}
+.sidebar{padding:16px;border-right:1px solid var(--line);background:#141c1a;display:flex;flex-direction:column;gap:14px}
+.search{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:11px 12px;outline:none}.search:focus{border-color:var(--accent)}
+.section-title{font-size:11px;letter-spacing:.14em;color:var(--muted);font-weight:800;margin:4px 0 7px}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.filter{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px;text-align:left;font-size:12px}
+.filter.active{border-color:var(--accent);background:#283326;color:var(--accent)}
+.filter span{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--dot)}
+.legend{display:flex;flex-direction:column;gap:7px;color:var(--muted);font-size:12px}
+.legend-row{display:flex;align-items:center;gap:8px}.dot{width:9px;height:9px;border-radius:50%;background:var(--dot)}
+.result-head{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}
+.results{display:flex;flex-direction:column;gap:7px;max-height:38vh;overflow:auto}
+.result{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink);text-align:left}
+.result:hover,.result.selected{border-color:var(--accent);background:#243029}.result strong{display:block;font-size:13px}.result small{color:var(--muted)}
+main{min-width:0;padding:16px;display:flex;flex-direction:column;gap:12px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.toolbar h2{margin:0;font-size:18px}.toolbar p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.actions{display:flex;gap:7px;flex-wrap:wrap}.action{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:9px;padding:8px 11px;font-size:12px}.action.primary{background:var(--accent);color:#18211f;border-color:var(--accent);font-weight:800}
+.map-wrap{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#c5d3b4;min-height:440px;flex:1}
+.map-wrap svg{width:100%;height:100%;min-height:440px;display:block}
+.map-label{font:700 13px system-ui;letter-spacing:.12em;fill:#44564b;pointer-events:none}
+.map-sub{font:10px system-ui;fill:#5b6b5d;pointer-events:none}
+.road{fill:none;stroke:#f8f0d7;stroke-width:9;stroke-linecap:round;opacity:.9}.road-edge{fill:none;stroke:#9ca994;stroke-width:12;stroke-linecap:round;opacity:.8}
+.water{fill:#7eafba}.land{fill:#d7d8b5;stroke:#829b86;stroke-width:3}.island{fill:#e5d8a9;stroke:#829b86;stroke-width:2}
+.marker{cursor:pointer;outline:none}.marker circle{stroke:#fff;stroke-width:2.5;filter:drop-shadow(0 2px 2px #34423c88)}.marker text{font:800 11px system-ui;fill:#18211f;text-anchor:middle;dominant-baseline:central;pointer-events:none}.marker.active circle{stroke:#18211f;stroke-width:4}.marker:focus circle{stroke:#18211f;stroke-width:4}
+.map-note{position:absolute;bottom:12px;left:12px;background:#14201ddd;color:#f3f3e8;border:1px solid #526052;border-radius:9px;padding:7px 10px;font-size:11px}
+.detail{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px}
+.detail h3{margin:0 0 3px;font-size:15px}.detail p{margin:0;color:var(--muted);font-size:12px}.tag{display:inline-block;margin-top:7px;color:#18211f;background:var(--accent);padding:3px 7px;border-radius:99px;font-size:10px;font-weight:800}
+.empty{color:var(--muted);font-size:13px;padding:14px;text-align:center}
+footer{color:#77857d;text-align:center;font-size:10px;padding:4px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.sidebar{border-right:0;border-bottom:1px solid var(--line)}.results{max-height:190px}.map-wrap,.map-wrap svg{min-height:380px}main{padding:12px}.filters{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:440px){.brand h1{font-size:13px}.pill{font-size:9px}.filters{grid-template-columns:1fr 1fr}.map-wrap,.map-wrap svg{min-height:330px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">VI</div><div><h1>VICE MAP PROJECT</h1><small>INTERACTABLE FAN-MADE MAP</small></div></div>
+  <div class="pill">COMMUNITY EXPLORER · V1.0</div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+  <input id="search" class="search" type="search" placeholder="Search places, vehicles, secrets…" aria-label="Search map markers">
+  <div>
+    <div class="section-title">MAP CATEGORIES</div>
+    <div class="filters" id="filters"></div>
+  </div>
+  <div>
+    <div class="result-head"><span class="section-title">LOCATIONS & FINDS</span><span id="count">0 results</span></div>
+    <div class="results" id="results"></div>
+  </div>
+  <div>
+    <div class="section-title">MAP KEY</div>
+    <div class="legend" id="legend"></div>
+  </div>
+</aside>
+<main>
+  <div class="toolbar">
+    <div><h2>Explore Leonida</h2><p>Tap a marker to open its details · Search or filter the map</p></div>
+    <div class="actions"><button class="action" id="reset">Reset view</button><button class="action primary" id="add">＋ Add personal pin</button></div>
+  </div>
+  <div class="map-wrap">
+    <svg id="map" viewBox="0 0 1000 650" role="img" aria-label="Illustrative fictional coastal map with selectable locations">
+      <rect class="water" width="1000" height="650"/>
+      <path class="land" d="M0 0H1000V650H0Z"/>
+      <path class="water" d="M0 485 Q140 440 240 485 T470 480 Q590 440 710 485 T1000 465V650H0Z"/>
+      <path class="island" d="M70 520 Q150 490 235 530 L260 590 Q180 630 90 595Z"/>
+      <path class="island" d="M740 520 Q830 480 920 530 L950 600 Q850 640 760 600Z"/>
+      <path class="road-edge" d="M80 110 Q260 170 350 110 T650 135 Q780 160 910 80"/>
+      <path class="road" d="M80 110 Q260 170 350 110 T650 135 Q780 160 910 80"/>
+      <path class="road-edge" d="M150 30 Q210 200 180 330 T260 470"/>
+      <path class="road" d="M150 30 Q210 200 180 330 T260 470"/>
+      <path class="road-edge" d="M520 20 Q470 190 570 300 T650 470"/>
+      <path class="road" d="M520 20 Q470 190 570 300 T650 470"/>
+      <path class="road-edge" d="M30 350 Q230 300 390 360 T720 350 Q850 330 980 390"/>
+      <path class="road" d="M30 350 Q230 300 390 360 T720 350 Q850 330 980 390"/>
+      <path class="road-edge" d="M330 20 Q400 170 350 280 T420 450"/>
+      <path class="road" d="M330 20 Q400 170 350 280 T420 450"/>
+      <path d="M690 0 Q650 130 730 210 T790 390" fill="none" stroke="#b7c4a3" stroke-width="34"/>
+      <text x="80" y="70" class="map-label">NORTH LEONIDA</text><text x="80" y="87" class="map-sub">RURAL COUNTRY</text>
+      <text x="380" y="245" class="map-label">VICE CITY</text><text x="380" y="263" class="map-sub">URBAN DISTRICT</text>
+      <text x="710" y="110" class="map-label">COASTAL KEYS</text>
+      <text x="410" y="550" class="map-label">SOUTHERN COAST</text>
+      <g id="markers"></g>
+    </svg>
+    <div class="map-note">Illustrative layout — replace with verified map data as it becomes available</div>
+  </div>
+  <section class="detail" id="detail">
+    <div><h3>Choose a marker</h3><p>Select any map pin or result to see its details here.</p></div>
+  </section>
+  <footer>Unofficial fan project · Not affiliated with Rockstar Games · Locations shown are sample pins, not verified discoveries</footer>
+</main>
+</div>
+<script>
+const categories=[
+ {id:"all",name:"All",color:"#f7f4df"},
+ {id:"vehicle",name:"Vehicles",color:"#ef9cba"},
+ {id:"weapon",name:"Game items",color:"#f3b66e"},
+ {id:"easter",name:"Easter eggs",color:"#b49be8"},
+ {id:"location",name:"Locations",color:"#91c9e8"}
+];
+// Starter/demo pins only. Replace descriptions and coordinates with verified game discoveries.
+const pins=[
+ {id:1,name:"Ocean Drive",category:"location",x:405,y:315,description:"A sample city landmark pin. Add verified details when confirmed in-game."},
+ {id:2,name:"Sunshine Auto District",category:"vehicle",x:505,y:255,description:"Example vehicle-spotting area. No specific vehicle spawn is confirmed here."},
+ {id:3,name:"Port Gellhorn",category:"location",x:205,y:360,description:"Sample point of interest for the map prototype."},
+ {id:4,name:"Coastal Cache",category:"easter",x:820,y:420,description:"Placeholder for a community-discovered secret or easter egg."},
+ {id:5,name:"Game item marker",category:"weapon",x:625,y:300,description:"Placeholder for a fictional in-game item discovery. Add verified game-only details."},
+ {id:6,name:"Grassrivers Trail",category:"vehicle",x:260,y:155,description:"Example rural vehicle-interest marker. Discovery details are not yet verified."},
+ {id:7,name:"Keys Lookout",category:"easter",x:865,y:555,description:"Placeholder for a scenic secret, collectible, or easter egg."}
+];
+let activeCategory="all", selectedId=1;
+const $=id=>document.getElementById(id);
+const colorFor=id=>categories.find(c=>c.id===id)?.color||"#f7f4df";
+function renderFilters(){
+ $("filters").innerHTML=categories.map(c=>`<button class="filter ${activeCategory===c.id?"active":""}" data-cat="${c.id}" style="--dot:${c.color}"><span></span>${c.name}</button>`).join("");
+ $("filters").querySelectorAll("button").forEach(b=>b.onclick=()=>{activeCategory=b.dataset.cat;render()});
+ $("legend").innerHTML=categories.filter(c=>c.id!=="all").map(c=>`<div class="legend-row"><span class="dot" style="--dot:${c.color}"></span>${c.name}</div>`).join("");
+}
+function visiblePins(){
+ const q=$("search").value.trim().toLowerCase();
+ return pins.filter(p=>(activeCategory==="all"||p.category===activeCategory)&&(!q||(p.name+" "+p.description+" "+p.category).toLowerCase().includes(q)));
+}
+function render(){
+ renderFilters();
+ const shown=visiblePins();
+ $("count").textContent=`${shown.length} result${shown.length===1?"":"s"}`;
+ $("results").innerHTML=shown.length?shown.map(p=>`<button class="result ${p.id===selectedId?"selected":""}" data-id="${p.id}"><strong>${p.name}</strong><small>${categories.find(c=>c.id===p.category)?.name||"Personal pin"}</small></button>`).join(""):`<div class="empty">No matching pins. Try another search.</div>`;
+ $("results").querySelectorAll("button").forEach(b=>b.onclick=()=>selectPin(Number(b.dataset.id)));
+ $("markers").innerHTML=shown.map(p=>`<g class="marker ${p.id===selectedId?"active":""}" data-id="${p.id}" tabindex="0" role="button" aria-label="${p.name}"><circle cx="${p.x}" cy="${p.y}" r="13" fill="${colorFor(p.category)}"/><text x="${p.x}" y="${p.y+0.5}">${p.category==="vehicle"?"V":p.category==="weapon"?"I":p.category==="easter"?"★":"L"}</text></g>`).join("");
+ $("markers").querySelectorAll(".marker").forEach(m=>{
+   m.onclick=()=>selectPin(Number(m.dataset.id));
+   m.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectPin(Number(m.dataset.id))}};
+ });
+ const selected=pins.find(p=>p.id===selectedId);
+ if(selected && shown.some(p=>p.id===selectedId))showDetail(selected);
+ else if(shown.length)selectPin(shown[0].id);
+ else $("detail").innerHTML="<div><h3>No results found</h3><p>Clear the search or choose another category.</p></div>";
+}
+function showDetail(p){
+ const category=categories.find(c=>c.id===p.category)?.name||"Personal pin";
+ $("detail").innerHTML=`<div><h3>${escapeHtml(p.name)}</h3><p>${escapeHtml(p.description)}</p><span class="tag">${category}</span></div><button class="action" id="copyPin">Copy details</button>`;
+ $("copyPin").onclick=()=>{const txt=`${p.name} — ${p.description}`;if(navigator.clipboard?.writeText){navigator.clipboard.writeText(txt).then(()=>{$("copyPin").textContent="Copied!"}).catch(()=>alert(txt))}else alert(txt)};
+}
+function selectPin(id){selectedId=id;const p=pins.find(x=>x.id===id);if(p)showDetail(p);renderMarkersAndResults()}
+function renderMarkersAndResults(){
+ const shown=visiblePins();
+ $("results").querySelectorAll(".result").forEach(b=>b.classList.toggle("selected",Number(b.dataset.id)===selectedId));
+ $("markers").querySelectorAll(".marker").forEach(m=>m.classList.toggle("active",Number(m.dataset.id)===selectedId));
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("search").addEventListener("input",render);
+$("reset").onclick=()=>{$("search").value="";activeCategory="all";selectedId=1;render()};
+$("add").onclick=()=>{
+ const name=prompt("Name your personal map pin:");
+ if(!name||!name.trim())return;
+ const description=prompt("Add a note for this pin:")||"Personal note";
+ const category=prompt("Category: vehicle, weapon, easter, or location","location")||"location";
+ const allowed=["vehicle","weapon","easter","location"];
+ const cat=allowed.includes(category.toLowerCase())?category.toLowerCase():"location";
+ const x=150+Math.random()*700,y=100+Math.random()*400;
+ const id=Math.max(0,...pins.map(p=>p.id))+1;
+ pins.push({id,name:name.trim(),description,category:cat,x,y});
+ activeCategory="all";selectedId=id;render();
+};
+render();
+</script>
+</body>
+</html>
